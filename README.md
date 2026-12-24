@@ -74,7 +74,7 @@ Only one program should talk to the EMMA at a time: disable other Huawei Modbus 
 - Diagnostics can be downloaded from the device page; addresses and serial numbers are redacted.
 
 ## Contact
-Mail: [h-modbus@ka-studios.dk](mailto:h-modbus@ka-studios.dk). For bugs, please open an [issue](https://github.com/Kim-Andreasen/huawei-modbus/issues).
+Write to me through the [contact form on ka-studios.dk](https://www.ka-studios.dk/en/contact/). For bugs, please open an [issue](https://github.com/Kim-Andreasen/huawei-modbus/issues).
 
 ## Screenshots
 

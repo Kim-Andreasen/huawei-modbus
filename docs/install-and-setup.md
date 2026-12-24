@@ -80,8 +80,6 @@ Go to **Settings -> Devices & services -> Huawei Modbus**, click the gear icon n
 
 Open **Alarms** in the dashboard menu. Active alarms and warnings are listed at the top, with the newest first.
 
-![Alarms with entries that are not checked yet](images/shot_alarms_unchecked.png)
-
 - **Check** (or **Check all**) only marks an entry as seen in Home Assistant. It removes the notification and stops the blinking. Nothing is ever written to your system.
 - The **Alarm history** keeps the start time, the end time, how long it lasted and when it was checked.
 - **All monitored signals** lists every alarm and warning that the integration watches, and whether it is on or off right now.
