@@ -46,7 +46,12 @@ Every alarm or warning also creates a **Home Assistant notification** (title "Hu
 - The IP address of that device (port 502).
 
 ## Installation
-1. **With HACS (recommended):** open HACS, menu (three dots) > **Custom repositories**, add `https://github.com/Kim-Andreasen/huawei-modbus` as category **Integration**, then download **Huawei Modbus**.
+1. **Home Assistant 2026.11 or newer (Marketplace):** press the button below, then download **Huawei Modbus**. Until it is in the default catalog, the Marketplace needs a connected GitHub account for this.
+
+   [![Add to Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Kim-Andreasen&repository=huawei-modbus&category=integration)
+
+   **Older Home Assistant (HACS):** open HACS, menu (three dots) > **Custom repositories**, add `https://github.com/Kim-Andreasen/huawei-modbus` as category **Integration**, then download **Huawei Modbus**.
+
    **Manually:** follow the [install guide](docs/install-and-setup.md), or copy `custom_components/huawei_modbus` to your Home Assistant `custom_components` folder.
 2. Restart Home Assistant.
 3. Add the integration **Huawei Modbus** and enter the IP address.

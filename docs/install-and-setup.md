@@ -7,14 +7,19 @@ You also need the **IP address** of your EMMA (or of your inverter if you have n
 
 ---
 
-## Step 1 - Install with HACS
+## Step 1 - Install
 
-HACS is the "app store" for Home Assistant add-ons. If you do not have it yet, install it first from [hacs.xyz](https://hacs.xyz).
+From Home Assistant 2026.11, HACS is built in and called **Marketplace** (**Settings -> Marketplace**).
 
-1. Open **HACS** in the Home Assistant sidebar.
-2. Search for **Huawei Modbus** and open it.
-3. Click **Download**, then confirm.
+1. Press this button:
+
+   [![Add to Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Kim-Andreasen&repository=huawei-modbus&category=integration)
+
+2. Connect your GitHub account if Home Assistant asks for it (needed until Huawei Modbus is in the default catalog).
+3. Add the repository and **Download** Huawei Modbus.
 4. **Restart Home Assistant** (Settings -> System -> Restart).
+
+> *Older than 2026.11:* open **HACS**, menu (three dots) -> **Custom repositories**, add `https://github.com/Kim-Andreasen/huawei-modbus` as category **Integration**, download **Huawei Modbus**, then restart.
 
 > *Manual install instead:* copy the folder `custom_components/huawei_modbus` from this repository into the `custom_components` folder of your Home Assistant, then restart.
 
