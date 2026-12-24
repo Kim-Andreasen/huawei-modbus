@@ -1,0 +1,591 @@
+{
+  "title": "Huawei Modbus",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Forbind til Huawei-anlægget",
+        "description": "Skriv IP-adressen på Huawei EMMA (eller på SUN2000-inverteren, hvis du ingen EMMA har). Modbus TCP skal være slået til på den.",
+        "data": {
+          "host": "IP-adresse",
+          "port": "Port",
+          "language": "Sprog til dashboardet"
+        },
+        "data_description": {
+          "host": "Den lokale IP-adresse på Huawei EMMA, fx 192.168.1.50. Uden EMMA bruges IP-adressen på SUN2000-inverteren.",
+          "port": "Modbus TCP-porten. Lad den stå på 502, medmindre du har ændret den.",
+          "language": "Automatisk følger sproget for den Home Assistant-bruger, der kigger. Vælg et sprog for altid at bruge det i kortet, også på tablets."
+        }
+      },
+      "confirm": {
+        "title": "Fundet anlæg",
+        "description": "Fundet: {model}. Batteritårne: {towers}, batterimoduler: {modules}.\n\nDe her værdier er fundet automatisk. Passer de til dit anlæg, så tryk Send. Ellers ret dem herunder. Et forkert tal skjuler eller tilføjer kun sensorer; du kan ændre det senere ved at fjerne og tilføje integrationen igen.",
+        "data": {
+          "has_emma": "EMMA findes",
+          "emma_unit_id": "EMMA Modbus unit-ID",
+          "inverter_unit_id": "Inverterens Modbus unit-ID",
+          "pv_strings": "Antal PV-strenge",
+          "tower1_present": "Batteritårn 1 findes",
+          "tower1_modules": "Moduler i tårn 1",
+          "tower2_present": "Batteritårn 2 findes",
+          "tower2_modules": "Moduler i tårn 2"
+        },
+        "data_description": {
+          "has_emma": "Sæt flueben, hvis der er en Huawei EMMA energistyring. Fjern det, hvis du forbinder direkte til inverteren.",
+          "emma_unit_id": "EMMA'ens Modbus-adresse. Normalt 0. Bruges kun, når der er en EMMA.",
+          "inverter_unit_id": "SUN2000-inverterens Modbus-adresse. Normalt 2 bag en EMMA, eller 1 ved direkte forbindelse til inverteren.",
+          "pv_strings": "Antal solcellestrenge (PV-indgange) i brug på inverteren. Tæl kun indgange med paneler tilsluttet.",
+          "tower1_present": "Sæt flueben, hvis du har et Huawei LUNA2000-batteri. Fjern det, hvis du ikke har batteri.",
+          "tower1_modules": "Antal 5 kWh LUNA2000-batterimoduler i tårn 1 (1 til 3).",
+          "tower2_present": "Sæt kun flueben, hvis du har et andet, parallelt LUNA2000-batteritårn.",
+          "tower2_modules": "Antal 5 kWh LUNA2000-batterimoduler i tårn 2 (1 til 3). Lad stå på 0, hvis der ikke er et tårn 2."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke forbinde til adressen. Tjek IP-adresse og port, og at Modbus TCP er slået til.",
+      "no_inverter": "Forbundet, men ingen Huawei-inverter svarede."
+    },
+    "abort": {
+      "already_configured": "Dette anlæg er allerede sat op."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indstillinger for Huawei Modbus",
+        "data": {
+          "fast_interval": "Opdateringsinterval for livedata (sekunder)",
+          "time_zone": "Tidszone for viste klokkeslæt",
+          "language": "Sprog til dashboardet",
+          "notify_ha": "Send alarmbeskeder til Home Assistant",
+          "notify_warnings": "Send også beskeder for advarsler"
+        },
+        "data_description": {
+          "fast_interval": "Hvor ofte livedata (effekt, batteriniveau) læses. 15 sekunder er en god standard; minimum er 5 og maksimum 300 sekunder (5 minutter). Langsommere værdier som temperaturer læses sjældnere.",
+          "time_zone": "Vælg kun din egen tidszone, hvis Home Assistants tidszone er forkert. Bruges til tidspunktet \"cirka kl.\" på batteriet.",
+          "language": "Automatisk følger sproget for den Home Assistant-bruger, der kigger. Vælg et sprog for altid at bruge det i kortet, også på tablets. Entitetsnavne i selve Home Assistant følger Home Assistants sprog.",
+          "notify_ha": "Opretter én Home Assistant-besked pr. alarm- eller advarselssignal. Den bliver stående, til du trykker Tjek på alarmsiden. Aktive alarmer, der ikke er tjekket, gentages hver 12. time; advarsler sendes kun én gang.",
+          "notify_warnings": "Advarsler sendes kun én gang og gentages ikke. Slå fra for kun at få beskeder om alarmer."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "emma_inverter_absorbed_energy_total": {
+        "name": "Inverter optaget energi i alt"
+      },
+      "emma_battery_charge_today": {
+        "name": "Batteri opladet i dag"
+      },
+      "emma_battery_charge_total": {
+        "name": "Batteri opladet i alt"
+      },
+      "emma_battery_discharge_today": {
+        "name": "Batteri afladet i dag"
+      },
+      "emma_battery_discharge_total": {
+        "name": "Batteri afladet i alt"
+      },
+      "emma_battery_chargeable_energy": {
+        "name": "Batteri energi der kan lades"
+      },
+      "emma_battery_dischargeable_energy": {
+        "name": "Batteri energi der kan aflades"
+      },
+      "emma_battery_rated_capacity": {
+        "name": "Batteri nominel kapacitet"
+      },
+      "emma_consumption_today": {
+        "name": "Forbrug i dag"
+      },
+      "emma_consumption_total": {
+        "name": "Forbrug i alt"
+      },
+      "emma_grid_export_today": {
+        "name": "Net eksport i dag"
+      },
+      "emma_grid_export_total": {
+        "name": "Net eksport i alt"
+      },
+      "emma_grid_import_today": {
+        "name": "Net import i dag"
+      },
+      "emma_grid_import_total": {
+        "name": "Net import i alt"
+      },
+      "emma_inverter_energy_today": {
+        "name": "Inverter produktion i dag"
+      },
+      "emma_inverter_energy_total": {
+        "name": "Inverter produktion i alt"
+      },
+      "emma_solar_energy_today": {
+        "name": "Solproduktion i dag"
+      },
+      "emma_solar_energy_total": {
+        "name": "Solproduktion i alt"
+      },
+      "emma_solar_power": {
+        "name": "Soleffekt"
+      },
+      "emma_house_power": {
+        "name": "Husets effekt"
+      },
+      "emma_grid_power": {
+        "name": "Neteffekt (+ import / - eksport)"
+      },
+      "emma_battery_power": {
+        "name": "Batterieffekt (+ lader / - aflader)"
+      },
+      "emma_inverter_rated_power": {
+        "name": "Inverter nominel effekt"
+      },
+      "emma_inverter_active_power": {
+        "name": "Inverter AC-effekt"
+      },
+      "emma_battery_soc": {
+        "name": "Batteriniveau"
+      },
+      "emma_battery_chargeable_capacity": {
+        "name": "Batteri kapacitet der kan lades"
+      },
+      "emma_battery_dischargeable_capacity": {
+        "name": "Batteri kapacitet der kan aflades"
+      },
+      "emma_backup_soc": {
+        "name": "Backup-niveau"
+      },
+      "emma_solar_energy_month": {
+        "name": "Solproduktion denne måned"
+      },
+      "emma_consumption_month": {
+        "name": "Forbrug denne måned"
+      },
+      "emma_grid_export_month": {
+        "name": "Net eksport denne måned"
+      },
+      "emma_solar_energy_year": {
+        "name": "Solproduktion i år"
+      },
+      "emma_consumption_year": {
+        "name": "Forbrug i år"
+      },
+      "emma_grid_export_year": {
+        "name": "Net eksport i år"
+      },
+      "emma_grid_import_month": {
+        "name": "Net import denne måned"
+      },
+      "emma_grid_import_year": {
+        "name": "Net import i år"
+      },
+      "emma_backup_time_notification_threshold": {
+        "name": "Grænse for backup-tidsbesked"
+      },
+      "emma_battery_charge_month": {
+        "name": "Batteri opladet denne måned"
+      },
+      "emma_battery_discharge_month": {
+        "name": "Batteri afladet denne måned"
+      },
+      "meter_voltage_l1": {
+        "name": "Spænding L1"
+      },
+      "meter_voltage_l2": {
+        "name": "Spænding L2"
+      },
+      "meter_voltage_l3": {
+        "name": "Spænding L3"
+      },
+      "meter_voltage_l1_l2": {
+        "name": "Spænding L1-L2"
+      },
+      "meter_voltage_l2_l3": {
+        "name": "Spænding L2-L3"
+      },
+      "meter_voltage_l3_l1": {
+        "name": "Spænding L3-L1"
+      },
+      "meter_current_l1": {
+        "name": "Strøm L1"
+      },
+      "meter_current_l2": {
+        "name": "Strøm L2"
+      },
+      "meter_current_l3": {
+        "name": "Strøm L3"
+      },
+      "meter_power": {
+        "name": "Effekt (måler)"
+      },
+      "meter_power_factor": {
+        "name": "Effektfaktor"
+      },
+      "meter_apparent_power": {
+        "name": "Tilsyneladende effekt"
+      },
+      "meter_power_l1": {
+        "name": "Effekt L1"
+      },
+      "meter_power_l2": {
+        "name": "Effekt L2"
+      },
+      "meter_power_l3": {
+        "name": "Effekt L3"
+      },
+      "meter_energy_net_total": {
+        "name": "Netto energi i alt"
+      },
+      "meter_energy_export_total": {
+        "name": "Eksport i alt"
+      },
+      "meter_energy_import_total": {
+        "name": "Import i alt"
+      },
+      "inverter_model": {
+        "name": "Model"
+      },
+      "inverter_serial_number": {
+        "name": "Serienummer"
+      },
+      "inverter_firmware": {
+        "name": "Firmware"
+      },
+      "inverter_model_id": {
+        "name": "Model-ID"
+      },
+      "inverter_rated_power": {
+        "name": "Nominel effekt"
+      },
+      "inverter_alarm_1": {
+        "name": "Alarmer 1 (bitmaske)"
+      },
+      "inverter_alarm_2": {
+        "name": "Alarmer 2 (bitmaske)"
+      },
+      "inverter_alarm_3": {
+        "name": "Alarmer 3 (bitmaske)"
+      },
+      "inverter_dc_power": {
+        "name": "DC-indgangseffekt"
+      },
+      "inverter_voltage_l1_l2": {
+        "name": "Spænding L1-L2"
+      },
+      "inverter_voltage_l2_l3": {
+        "name": "Spænding L2-L3"
+      },
+      "inverter_voltage_l3_l1": {
+        "name": "Spænding L3-L1"
+      },
+      "inverter_voltage_l1": {
+        "name": "Spænding L1"
+      },
+      "inverter_voltage_l2": {
+        "name": "Spænding L2"
+      },
+      "inverter_voltage_l3": {
+        "name": "Spænding L3"
+      },
+      "inverter_current_l1": {
+        "name": "Strøm L1"
+      },
+      "inverter_current_l2": {
+        "name": "Strøm L2"
+      },
+      "inverter_current_l3": {
+        "name": "Strøm L3"
+      },
+      "inverter_peak_power_today": {
+        "name": "Spidseffekt i dag"
+      },
+      "inverter_ac_power": {
+        "name": "AC-effekt"
+      },
+      "inverter_reactive_power": {
+        "name": "Reaktiv effekt"
+      },
+      "inverter_power_factor": {
+        "name": "Effektfaktor"
+      },
+      "inverter_frequency": {
+        "name": "Netfrekvens"
+      },
+      "inverter_efficiency": {
+        "name": "Virkningsgrad"
+      },
+      "inverter_temperature": {
+        "name": "Intern temperatur"
+      },
+      "inverter_insulation_resistance": {
+        "name": "Isolationsmodstand"
+      },
+      "inverter_status": {
+        "name": "Status",
+        "state": {
+          "Standby, starting up": "Standby: starter op",
+          "Standby, measuring insulation": "Standby: måler isolationsmodstand",
+          "Standby, waiting for enough light": "Standby: måler solindstråling",
+          "Standby, checking the grid": "Standby: tjekker nettet",
+          "Starting up": "Starter",
+          "On-grid (normal drift)": "Tilsluttet nettet (normal drift)",
+          "Feeding the grid, output limited": "Tilsluttet nettet: effekt begrænset",
+          "Feeding the grid, reduced by the inverter itself": "Tilsluttet nettet: nedregulerer sig selv",
+          "Running off-grid": "Ø-drift: kører",
+          "Stopped by a fault": "Nedlukket: fejl",
+          "Stopped by command": "Nedlukket: kommando",
+          "Stopped by grid over-voltage protection": "Nedlukket: OVGR",
+          "Stopped, communication lost": "Nedlukket: kommunikation afbrudt",
+          "Stopped by a power limit": "Nedlukket: effekt begrænset",
+          "Stopped, needs a manual start": "Nedlukket: manuel opstart kræves",
+          "Stopped, DC switch is off": "Nedlukket: DC-afbrydere slået fra",
+          "Stopped by rapid shutdown": "Nedlukket: hurtig afbrydelse",
+          "Stopped, too little input power": "Nedlukket: for lidt indgangseffekt",
+          "Stopped, battery at its discharge limit": "Nedlukket: batteriet er afladet",
+          "Grid control: cos-phi/P curve": "Netstyring: cosphi-P-kurve",
+          "Grid control: Q/U curve": "Netstyring: Q-U-kurve",
+          "Grid control: PF/U curve": "Netstyring: PF-U-kurve",
+          "Grid control: dry contact": "Netstyring: tør kontakt",
+          "Grid control: Q/P curve": "Netstyring: Q-P-kurve",
+          "Ready for a spot check": "Stikprøve klar",
+          "Spot check running": "Stikprøve i gang",
+          "Inspection running": "Inspicerer",
+          "Arc-fault self-test": "Lysbuebeskyttelse selvtest",
+          "I-V curve scan": "I-V-scanning",
+          "Checking DC input": "DC-indgang registreres",
+          "Running, charging off-grid": "Kører: ladning i ø-drift",
+          "Standby, no sunlight": "Standby: ingen sol"
+        }
+      },
+      "inverter_startup_time": {
+        "name": "Seneste opstart"
+      },
+      "inverter_shutdown_time": {
+        "name": "Seneste nedlukning"
+      },
+      "inverter_energy_total": {
+        "name": "Produktion i alt"
+      },
+      "inverter_energy_today": {
+        "name": "Produktion i dag"
+      },
+      "battery_maximum_charge_power": {
+        "name": "Maksimal ladeeffekt"
+      },
+      "battery_maximum_discharge_power": {
+        "name": "Maksimal afladeeffekt"
+      },
+      "battery_rated_capacity": {
+        "name": "Nominel kapacitet"
+      },
+      "battery_soc": {
+        "name": "Batteriniveau"
+      },
+      "battery_status": {
+        "name": "Status",
+        "state": {
+          "Offline": "Offline",
+          "Standby": "Standby",
+          "Running": "Kører",
+          "Fault": "Fejl",
+          "Sleep": "Dvale"
+        }
+      },
+      "battery_bus_voltage": {
+        "name": "Busspænding"
+      },
+      "battery_bus_current": {
+        "name": "Busstrøm"
+      },
+      "battery_power": {
+        "name": "Effekt"
+      },
+      "battery_charge_total": {
+        "name": "Opladet i alt"
+      },
+      "battery_discharge_total": {
+        "name": "Afladet i alt"
+      },
+      "battery_charge_today": {
+        "name": "Opladet i dag"
+      },
+      "battery_discharge_today": {
+        "name": "Afladet i dag"
+      },
+      "inverter_time_zone": {
+        "name": "Tidszone (minutter)"
+      },
+      "inverter_pv_voltage": {
+        "name": "PV-streng {index} spænding"
+      },
+      "inverter_pv_current": {
+        "name": "PV-streng {index} strøm"
+      },
+      "inverter_pv_power": {
+        "name": "PV-streng {index} effekt"
+      },
+      "tower_status": {
+        "name": "Status",
+        "state": {
+          "Offline": "Offline",
+          "Standby": "Standby",
+          "Running": "Kører",
+          "Fault": "Fejl",
+          "Sleep": "Dvale"
+        }
+      },
+      "tower_power": {
+        "name": "Effekt"
+      },
+      "tower_bus_voltage": {
+        "name": "Busspænding"
+      },
+      "tower_soc": {
+        "name": "Batteriniveau"
+      },
+      "tower_bus_current": {
+        "name": "Busstrøm"
+      },
+      "tower_temperature": {
+        "name": "Temperatur"
+      },
+      "tower_charge_today": {
+        "name": "Opladet i dag"
+      },
+      "tower_discharge_today": {
+        "name": "Afladet i dag"
+      },
+      "tower_charge_total": {
+        "name": "Opladet i alt"
+      },
+      "tower_discharge_total": {
+        "name": "Afladet i alt"
+      },
+      "tower_serial_number": {
+        "name": "Serienummer"
+      },
+      "tower_software_version": {
+        "name": "Softwareversion"
+      },
+      "tower_soh": {
+        "name": "Batteriets sundhed"
+      },
+      "tower_working_mode": {
+        "name": "Driftsform",
+        "state": {
+          "None": "Ingen",
+          "Forced charge/discharge": "Tvunget op-/afladning",
+          "Time-of-use (LG)": "Tidsstyret (LG)",
+          "Fixed charge/discharge": "Fast op-/afladning",
+          "Maximum self-consumption": "Maksimalt egetforbrug",
+          "Fully fed to grid": "Alt sendes til nettet",
+          "Time-of-use (LUNA2000)": "Tidsstyret (LUNA2000)",
+          "Remote: max. self-consumption": "Fjernstyret: maksimalt egetforbrug",
+          "Remote: fully fed to grid": "Fjernstyret: alt til nettet",
+          "Remote: TOU": "Fjernstyret: tidsstyret"
+        }
+      },
+      "tower_rated_charge_power": {
+        "name": "Nominel ladeeffekt"
+      },
+      "tower_rated_discharge_power": {
+        "name": "Nominel afladeeffekt"
+      },
+      "tower_fault_id": {
+        "name": "Fejl-ID"
+      },
+      "tower_remaining_time": {
+        "name": "Resterende lade-/afladetid"
+      },
+      "module_status": {
+        "name": "Status",
+        "state": {
+          "Offline": "Offline",
+          "Standby": "Standby",
+          "Running": "Kører",
+          "Fault": "Fejl",
+          "Sleep": "Dvale"
+        }
+      },
+      "module_soc": {
+        "name": "Batteriniveau"
+      },
+      "module_power": {
+        "name": "Effekt"
+      },
+      "module_voltage": {
+        "name": "Spænding"
+      },
+      "module_current": {
+        "name": "Strøm"
+      },
+      "module_charge_total": {
+        "name": "Opladet i alt"
+      },
+      "module_discharge_total": {
+        "name": "Afladet i alt"
+      },
+      "module_temp_max": {
+        "name": "Højeste temperatur"
+      },
+      "module_temp_min": {
+        "name": "Laveste temperatur"
+      },
+      "module_serial_number": {
+        "name": "Serienummer"
+      },
+      "module_firmware_version": {
+        "name": "Firmwareversion"
+      },
+      "battery_charge_cutoff_soc": {
+        "name": "Ladegrænse (slutniveau for opladning)"
+      },
+      "battery_discharge_cutoff_soc": {
+        "name": "Afladegrænse (slutniveau for afladning)"
+      },
+      "battery_flow_state": {
+        "name": "Batteriaktivitet",
+        "state": {
+          "Idle": "Hviler",
+          "Charging": "Oplader",
+          "Discharging": "Aflader"
+        }
+      },
+      "battery_power_avg": {
+        "name": "Gennemsnitlig effekt"
+      },
+      "battery_usable_level": {
+        "name": "Brugbart niveau"
+      },
+      "battery_time_to_limit": {
+        "name": "Tid til fuldt eller tomt"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatisk (følg Home Assistant)",
+        "en": "English",
+        "da": "Dansk"
+      }
+    }
+  },
+  "services": {
+    "acknowledge_alarms": {
+      "name": "Check alarmer",
+      "description": "Markér poster i alarmloggen som tjekket i Home Assistant (der skrives intet til inverteren). Uden nøgle eller nummer markeres alle poster.",
+      "fields": {
+        "key": {
+          "name": "Alarmnøgle",
+          "description": "Nøgle til én alarm, fx inverter_alarm_1_bit7. Lad stå tom for at tjekke alle."
+        },
+        "id": {
+          "name": "Postnummer",
+          "description": "Nummer på én post i loggen. Lad stå tom for at tjekke alle."
+        }
+      }
+    }
+  }
+}

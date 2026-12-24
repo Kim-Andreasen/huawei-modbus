@@ -1,0 +1,15 @@
+acknowledge_alarms:
+  fields:
+    key:
+      required: false
+      example: inverter_alarm_1_bit7
+      selector:
+        text:
+    id:
+      required: false
+      example: 3
+      selector:
+        number:
+          min: 1
+          max: 100000
+          mode: box

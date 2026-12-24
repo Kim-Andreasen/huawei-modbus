@@ -1,0 +1,519 @@
+{
+  "title": "Huawei Modbus",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the Huawei system",
+        "description": "Enter the IP address of the Huawei EMMA (or of the SUN2000 inverter if you have no EMMA). Modbus TCP must be enabled on it.",
+        "data": {
+          "host": "IP address",
+          "port": "Port",
+          "language": "Language of the dashboard card"
+        },
+        "data_description": {
+          "host": "The local IP address of the Huawei EMMA, for example 192.168.1.50. Without an EMMA, use the IP address of the SUN2000 inverter.",
+          "port": "The Modbus TCP port. Leave at 502 unless you have changed it.",
+          "language": "Automatic follows the language of the Home Assistant user. Choose a language to always use it in the card, also on tablets."
+        }
+      },
+      "confirm": {
+        "title": "Detected system",
+        "description": "Found: {model}. Battery towers: {towers}, battery modules: {modules}.\n\nThese values were detected automatically. If they match your system, just press Submit. Otherwise correct them below. A wrong number only hides or adds sensors; you can change it later by removing and re-adding the integration.",
+        "data": {
+          "has_emma": "EMMA present",
+          "emma_unit_id": "EMMA Modbus unit ID",
+          "inverter_unit_id": "Inverter Modbus unit ID",
+          "pv_strings": "Number of PV strings",
+          "tower1_present": "Battery tower 1 present",
+          "tower1_modules": "Modules in tower 1",
+          "tower2_present": "Battery tower 2 present",
+          "tower2_modules": "Modules in tower 2"
+        },
+        "data_description": {
+          "has_emma": "Tick this if a Huawei EMMA energy manager is installed. Untick it if you connect directly to the inverter.",
+          "emma_unit_id": "Modbus address of the EMMA. Normally 0. Only used when an EMMA is present.",
+          "inverter_unit_id": "Modbus address of the SUN2000 inverter. Normally 2 behind an EMMA, or 1 when connected directly to the inverter.",
+          "pv_strings": "Number of solar panel strings (PV inputs) in use on the inverter. Only count inputs that have panels connected.",
+          "tower1_present": "Tick this if you have a Huawei LUNA2000 battery. Untick it if you have no battery.",
+          "tower1_modules": "Number of 5 kWh LUNA2000 battery modules stacked in tower 1 (1 to 3).",
+          "tower2_present": "Tick this only if you have a second, parallel LUNA2000 battery tower.",
+          "tower2_modules": "Number of 5 kWh LUNA2000 battery modules in tower 2 (1 to 3). Leave at 0 if there is no tower 2."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to this address. Check the IP address and port, and that Modbus TCP is enabled.",
+      "no_inverter": "Connected, but no Huawei inverter answered."
+    },
+    "abort": {
+      "already_configured": "This system is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Huawei Modbus options",
+        "data": {
+          "fast_interval": "Update interval for live values (seconds)",
+          "time_zone": "Time zone for shown clock times",
+          "language": "Language of the dashboard card",
+          "notify_ha": "Send alarm messages to Home Assistant",
+          "notify_warnings": "Also send messages for warnings"
+        },
+        "data_description": {
+          "fast_interval": "How often live values (power, battery level) are read. 15 seconds is a good default; the minimum is 5 seconds and the maximum is 300 seconds (5 minutes). Slower values like temperatures are read less often.",
+          "time_zone": "Pick your own time zone only if Home Assistant's time zone is wrong. Used for the 'about HH:MM' time on the battery.",
+          "language": "Automatic follows the language of the Home Assistant user. Choose a language to always use it in the card, also on tablets. Entity names in Home Assistant itself follow the Home Assistant language.",
+          "notify_ha": "Creates one Home Assistant notification per alarm or warning signal. It stays until you press Check on the Alarms page. Alarms that are still active and unchecked are repeated every 12 hours; warnings are sent once.",
+          "notify_warnings": "Warnings are sent once and are not repeated. Turn this off to get messages for alarms only."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "emma_inverter_absorbed_energy_total": {
+        "name": "Inverter absorbed energy total"
+      },
+      "emma_battery_charge_today": {
+        "name": "Battery charged today"
+      },
+      "emma_battery_charge_total": {
+        "name": "Battery charged total"
+      },
+      "emma_battery_discharge_today": {
+        "name": "Battery discharged today"
+      },
+      "emma_battery_discharge_total": {
+        "name": "Battery discharged total"
+      },
+      "emma_battery_chargeable_energy": {
+        "name": "Battery chargeable energy"
+      },
+      "emma_battery_dischargeable_energy": {
+        "name": "Battery dischargeable energy"
+      },
+      "emma_battery_rated_capacity": {
+        "name": "Battery rated capacity"
+      },
+      "emma_consumption_today": {
+        "name": "Consumption today"
+      },
+      "emma_consumption_total": {
+        "name": "Consumption total"
+      },
+      "emma_grid_export_today": {
+        "name": "Grid export today"
+      },
+      "emma_grid_export_total": {
+        "name": "Grid export total"
+      },
+      "emma_grid_import_today": {
+        "name": "Grid import today"
+      },
+      "emma_grid_import_total": {
+        "name": "Grid import total"
+      },
+      "emma_inverter_energy_today": {
+        "name": "Inverter yield today"
+      },
+      "emma_inverter_energy_total": {
+        "name": "Inverter yield total"
+      },
+      "emma_solar_energy_today": {
+        "name": "Solar yield today"
+      },
+      "emma_solar_energy_total": {
+        "name": "Solar yield total"
+      },
+      "emma_solar_power": {
+        "name": "Solar power"
+      },
+      "emma_house_power": {
+        "name": "House power"
+      },
+      "emma_grid_power": {
+        "name": "Grid power (+ import / - export)"
+      },
+      "emma_battery_power": {
+        "name": "Battery power (+ charging / - discharging)"
+      },
+      "emma_inverter_rated_power": {
+        "name": "Inverter rated power"
+      },
+      "emma_inverter_active_power": {
+        "name": "Inverter AC power"
+      },
+      "emma_battery_soc": {
+        "name": "Battery state of charge"
+      },
+      "emma_battery_chargeable_capacity": {
+        "name": "Battery chargeable capacity"
+      },
+      "emma_battery_dischargeable_capacity": {
+        "name": "Battery dischargeable capacity"
+      },
+      "emma_backup_soc": {
+        "name": "Backup state of charge"
+      },
+      "emma_solar_energy_month": {
+        "name": "Solar yield this month"
+      },
+      "emma_consumption_month": {
+        "name": "Consumption this month"
+      },
+      "emma_grid_export_month": {
+        "name": "Grid export this month"
+      },
+      "emma_solar_energy_year": {
+        "name": "Solar yield this year"
+      },
+      "emma_consumption_year": {
+        "name": "Consumption this year"
+      },
+      "emma_grid_export_year": {
+        "name": "Grid export this year"
+      },
+      "emma_grid_import_month": {
+        "name": "Grid import this month"
+      },
+      "emma_grid_import_year": {
+        "name": "Grid import this year"
+      },
+      "emma_backup_time_notification_threshold": {
+        "name": "Backup time notification threshold"
+      },
+      "emma_battery_charge_month": {
+        "name": "Battery charged this month"
+      },
+      "emma_battery_discharge_month": {
+        "name": "Battery discharged this month"
+      },
+      "meter_voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "meter_voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "meter_voltage_l3": {
+        "name": "Voltage L3"
+      },
+      "meter_voltage_l1_l2": {
+        "name": "Voltage L1-L2"
+      },
+      "meter_voltage_l2_l3": {
+        "name": "Voltage L2-L3"
+      },
+      "meter_voltage_l3_l1": {
+        "name": "Voltage L3-L1"
+      },
+      "meter_current_l1": {
+        "name": "Current L1"
+      },
+      "meter_current_l2": {
+        "name": "Current L2"
+      },
+      "meter_current_l3": {
+        "name": "Current L3"
+      },
+      "meter_power": {
+        "name": "Power (meter)"
+      },
+      "meter_power_factor": {
+        "name": "Power factor"
+      },
+      "meter_apparent_power": {
+        "name": "Apparent power"
+      },
+      "meter_power_l1": {
+        "name": "Power L1"
+      },
+      "meter_power_l2": {
+        "name": "Power L2"
+      },
+      "meter_power_l3": {
+        "name": "Power L3"
+      },
+      "meter_energy_net_total": {
+        "name": "Net energy total"
+      },
+      "meter_energy_export_total": {
+        "name": "Export total"
+      },
+      "meter_energy_import_total": {
+        "name": "Import total"
+      },
+      "inverter_model": {
+        "name": "Model"
+      },
+      "inverter_serial_number": {
+        "name": "Serial number"
+      },
+      "inverter_firmware": {
+        "name": "Firmware"
+      },
+      "inverter_model_id": {
+        "name": "Model ID"
+      },
+      "inverter_rated_power": {
+        "name": "Rated power"
+      },
+      "inverter_alarm_1": {
+        "name": "Alarms 1 (bitmask)"
+      },
+      "inverter_alarm_2": {
+        "name": "Alarms 2 (bitmask)"
+      },
+      "inverter_alarm_3": {
+        "name": "Alarms 3 (bitmask)"
+      },
+      "inverter_dc_power": {
+        "name": "DC input power"
+      },
+      "inverter_voltage_l1_l2": {
+        "name": "Voltage L1-L2"
+      },
+      "inverter_voltage_l2_l3": {
+        "name": "Voltage L2-L3"
+      },
+      "inverter_voltage_l3_l1": {
+        "name": "Voltage L3-L1"
+      },
+      "inverter_voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "inverter_voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "inverter_voltage_l3": {
+        "name": "Voltage L3"
+      },
+      "inverter_current_l1": {
+        "name": "Current L1"
+      },
+      "inverter_current_l2": {
+        "name": "Current L2"
+      },
+      "inverter_current_l3": {
+        "name": "Current L3"
+      },
+      "inverter_peak_power_today": {
+        "name": "Peak power today"
+      },
+      "inverter_ac_power": {
+        "name": "AC power"
+      },
+      "inverter_reactive_power": {
+        "name": "Reactive power"
+      },
+      "inverter_power_factor": {
+        "name": "Power factor"
+      },
+      "inverter_frequency": {
+        "name": "Grid frequency"
+      },
+      "inverter_efficiency": {
+        "name": "Efficiency"
+      },
+      "inverter_temperature": {
+        "name": "Internal temperature"
+      },
+      "inverter_insulation_resistance": {
+        "name": "Insulation resistance"
+      },
+      "inverter_status": {
+        "name": "Status"
+      },
+      "inverter_startup_time": {
+        "name": "Last startup"
+      },
+      "inverter_shutdown_time": {
+        "name": "Last shutdown"
+      },
+      "inverter_energy_total": {
+        "name": "Yield total"
+      },
+      "inverter_energy_today": {
+        "name": "Yield today"
+      },
+      "battery_maximum_charge_power": {
+        "name": "Maximum charge power"
+      },
+      "battery_maximum_discharge_power": {
+        "name": "Maximum discharge power"
+      },
+      "battery_rated_capacity": {
+        "name": "Rated capacity"
+      },
+      "battery_soc": {
+        "name": "State of charge"
+      },
+      "battery_status": {
+        "name": "Status"
+      },
+      "battery_bus_voltage": {
+        "name": "Bus voltage"
+      },
+      "battery_bus_current": {
+        "name": "Bus current"
+      },
+      "battery_power": {
+        "name": "Power"
+      },
+      "battery_charge_total": {
+        "name": "Charged total"
+      },
+      "battery_discharge_total": {
+        "name": "Discharged total"
+      },
+      "battery_charge_today": {
+        "name": "Charged today"
+      },
+      "battery_discharge_today": {
+        "name": "Discharged today"
+      },
+      "inverter_time_zone": {
+        "name": "Time zone (minutes)"
+      },
+      "inverter_pv_voltage": {
+        "name": "PV string {index} voltage"
+      },
+      "inverter_pv_current": {
+        "name": "PV string {index} current"
+      },
+      "inverter_pv_power": {
+        "name": "PV string {index} power"
+      },
+      "tower_status": {
+        "name": "Status"
+      },
+      "tower_power": {
+        "name": "Power"
+      },
+      "tower_bus_voltage": {
+        "name": "Bus voltage"
+      },
+      "tower_soc": {
+        "name": "State of charge"
+      },
+      "tower_bus_current": {
+        "name": "Bus current"
+      },
+      "tower_temperature": {
+        "name": "Temperature"
+      },
+      "tower_charge_today": {
+        "name": "Charged today"
+      },
+      "tower_discharge_today": {
+        "name": "Discharged today"
+      },
+      "tower_charge_total": {
+        "name": "Charged total"
+      },
+      "tower_discharge_total": {
+        "name": "Discharged total"
+      },
+      "tower_serial_number": {
+        "name": "Serial number"
+      },
+      "tower_software_version": {
+        "name": "Software version"
+      },
+      "tower_soh": {
+        "name": "State of health"
+      },
+      "tower_working_mode": {
+        "name": "Working mode"
+      },
+      "tower_rated_charge_power": {
+        "name": "Rated charge power"
+      },
+      "tower_rated_discharge_power": {
+        "name": "Rated discharge power"
+      },
+      "tower_fault_id": {
+        "name": "Fault ID"
+      },
+      "tower_remaining_time": {
+        "name": "Remaining charge/discharge time"
+      },
+      "module_status": {
+        "name": "Status"
+      },
+      "module_soc": {
+        "name": "State of charge"
+      },
+      "module_power": {
+        "name": "Power"
+      },
+      "module_voltage": {
+        "name": "Voltage"
+      },
+      "module_current": {
+        "name": "Current"
+      },
+      "module_charge_total": {
+        "name": "Charged total"
+      },
+      "module_discharge_total": {
+        "name": "Discharged total"
+      },
+      "module_temp_max": {
+        "name": "Max. temperature"
+      },
+      "module_temp_min": {
+        "name": "Min. temperature"
+      },
+      "module_serial_number": {
+        "name": "Serial number"
+      },
+      "module_firmware_version": {
+        "name": "Firmware version"
+      },
+      "battery_charge_cutoff_soc": {
+        "name": "End-of-charge level"
+      },
+      "battery_discharge_cutoff_soc": {
+        "name": "End-of-discharge level"
+      },
+      "battery_flow_state": {
+        "name": "Battery activity"
+      },
+      "battery_power_avg": {
+        "name": "Average power"
+      },
+      "battery_usable_level": {
+        "name": "Usable level"
+      },
+      "battery_time_to_limit": {
+        "name": "Time to full or empty"
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatic (follow Home Assistant)",
+        "en": "English",
+        "da": "Dansk"
+      }
+    }
+  },
+  "services": {
+    "acknowledge_alarms": {
+      "name": "Check alarms",
+      "description": "Mark alarm log entries as checked in Home Assistant (nothing is written to the inverter). Without a key or id all entries are marked.",
+      "fields": {
+        "key": {
+          "name": "Alarm key",
+          "description": "Key of one alarm, e.g. inverter_alarm_1_bit7. Leave empty to check all."
+        },
+        "id": {
+          "name": "Entry number",
+          "description": "Number of one log entry. Leave empty to check all."
+        }
+      }
+    }
+  }
+}

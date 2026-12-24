@@ -1,0 +1,22 @@
+{
+  "domain": "huawei_modbus",
+  "name": "Huawei Modbus",
+  "codeowners": [
+    "@Kim-Andreasen"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "frontend",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/Kim-Andreasen/huawei-modbus",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Kim-Andreasen/huawei-modbus/issues",
+  "loggers": [
+    "custom_components.huawei_modbus"
+  ],
+  "requirements": [],
+  "version": "0.2.0"
+}
