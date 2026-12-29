@@ -68,11 +68,15 @@ const CSS = `
   .fn:hover .c, .fn:focus-visible .c { transform:scale(1.12); }
   .fn .txt { position:absolute; display:flex; flex-direction:column; white-space:nowrap; color:var(--c); line-height:1.25; }
   .fn.below .txt { top:calc(100% + 2px); left:50%; transform:translateX(-50%); align-items:center; }
-  .fn.side .txt { left:calc(100% + 8px); top:50%; transform:translateY(-50%); align-items:flex-start; }
+  .fn.right .txt { left:calc(100% + 8px); top:50%; transform:translateY(-50%); align-items:flex-start; }
   .fn .v { font-weight:650; font-size:17px; font-variant-numeric:tabular-nums; }
   .fn .v small { font-size:13px; font-weight:600; opacity:.85; }
   .fn .l { font-size:11px; color:var(--muted); }
   .fn .x { font-size:11px; color:var(--c); opacity:.85; font-variant-numeric:tabular-nums; }
+  .flow.narrow .fn .v { font-size:15px; } .flow.narrow .fn .v small { font-size:12px; }
+  .flow.narrow .fn .l, .flow.narrow .fn .x { font-size:10px; }
+  .flow.narrow .fn[data-pop=grid] .txt { left:0; transform:none; align-items:flex-start; }
+  .flow.narrow .fn[data-pop=battery] .txt { left:auto; right:0; transform:none; align-items:flex-end; }
   .fn .tip { position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); min-width:150px; padding:8px 10px; border-radius:10px; background:var(--fg); color:var(--bg);
     font-size:12px; line-height:1.5; text-align:left; opacity:0; pointer-events:none; transition:opacity .15s; z-index:5; white-space:nowrap; }
   .fn[data-pop=solar] .tip { bottom:auto; top:calc(100% + 8px); }
@@ -230,6 +234,13 @@ class HuaweiModbusStatsCard extends HTMLElement {
     this._flowEl = document.createElement('div');
     this._flowEl.className = 'flowwrap';
     this._flowEl.innerHTML = '<div class="flowbody"></div>';
+    this._wasNarrow = false;
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        const n = this._flowNarrow();
+        if (n !== this._wasNarrow && this._flowEl.isConnected) { this._wasNarrow = n; this._rebuildFlow(); }
+      }).observe(this._flowEl);
+    }
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="app"><nav class="side"></nav><div class="main"><div class="top"></div><div class="content"></div></div></div><dialog class="pop"></dialog>`;
     const $ = (s) => this.shadowRoot.querySelector(s);
@@ -435,6 +446,7 @@ class HuaweiModbusStatsCard extends HTMLElement {
     slot.replaceWith(this._flowEl);
     this._rebuildFlow();
   }
+  _flowNarrow() { const w = this._flowEl ? this._flowEl.clientWidth : 0; return w > 0 && w < 460; }
   _rebuildFlow() {
     this._flowEl.querySelector('.flowbody').innerHTML = this._flow();
     this._fdots = [...this._flowEl.querySelectorAll('path[data-k]')].map((path) => ({ path, k: path.dataset.k, circles: [...this._flowEl.querySelectorAll(`circle[data-k="${path.dataset.k}"]`)] }));
@@ -501,14 +513,19 @@ class HuaweiModbusStatsCard extends HTMLElement {
     const soc = this._role('soc');
     const e = (k) => this._kwh(k);
     const kwh = (v, t) => (v === null ? '' : `${fmtEnergy(v)} ${t}`);
+    /* A narrow card (a phone) gets a taller drawing, so the texts of the four parts do not run into each other. */
+    const narrow = this._flowNarrow();
+    const G = narrow
+      ? { H: 700, C: [300, 290], solar: [300, 60], house: [300, 580], grid: [70, 290], battery: [530, 290] }
+      : { H: 320, C: [300, 125], solar: [300, 40], house: [300, 235], grid: [60, 125], battery: [540, 125] };
     const N = [
-      { id: 'solar', x: 300, y: 40, pos: 'side', icon: 'mdi:solar-power-variant', color: COLORS.solar, label: 'Solar', v: solar, show: this._has('emma_solar_power', 'inverter_dc_power') || solar !== null,
+      { id: 'solar', x: G.solar[0], y: G.solar[1], pos: 'right', icon: 'mdi:solar-power-variant', color: COLORS.solar, label: 'Solar', v: solar, show: this._has('emma_solar_power', 'inverter_dc_power') || solar !== null,
         x2: kwh(this._first('inverter_energy_today', 'emma_solar_energy_today'), 'today') },
-      { id: 'battery', x: 540, y: 125, pos: 'below', svg: this._batterySvg(soc), color: soc === null ? COLORS.battery : soc >= 60 ? '#22c55e' : soc >= 20 ? '#eab308' : '#ef4444', label: bat > 0 ? 'Charging' : bat < 0 ? 'Discharging' : 'Battery',
+      { id: 'battery', x: G.battery[0], y: G.battery[1], pos: 'below', svg: this._batterySvg(soc), color: soc === null ? COLORS.battery : soc >= 60 ? '#22c55e' : soc >= 20 ? '#eab308' : '#ef4444', label: bat > 0 ? 'Charging' : bat < 0 ? 'Discharging' : 'Battery',
         v: bat === null ? null : Math.abs(bat), show: bat !== null, soc: soc === null ? '' : `${num(soc, 0)} %`, x2: bat < 0 ? kwh(e('emma_battery_discharge_today'), 'out today') : kwh(e('emma_battery_charge_today'), 'in today') },
-      { id: 'grid', x: 60, y: 125, pos: 'below', icon: 'mdi:transmission-tower', color: COLORS.grid, label: grid > 0 ? 'Importing' : grid < 0 ? 'Exporting' : 'Grid', v: grid === null ? null : Math.abs(grid), show: grid !== null,
+      { id: 'grid', x: G.grid[0], y: G.grid[1], pos: 'below', icon: 'mdi:transmission-tower', color: COLORS.grid, label: grid > 0 ? 'Importing' : grid < 0 ? 'Exporting' : 'Grid', v: grid === null ? null : Math.abs(grid), show: grid !== null,
         x2: [kwh(e('emma_grid_import_today'), 'imported'), kwh(e('emma_grid_export_today'), 'exported')] },
-      { id: 'house', x: 300, y: 235, pos: 'side', icon: 'mdi:home-lightning-bolt', color: COLORS.load, label: 'Home', v: house, show: house !== null, x2: kwh(e('emma_consumption_today'), 'today') },
+      { id: 'house', x: G.house[0], y: G.house[1], pos: 'right', icon: 'mdi:home-lightning-bolt', color: COLORS.load, label: 'Home', v: house, show: house !== null, x2: kwh(e('emma_consumption_today'), 'today') },
     ].filter((n) => n.show);
     /* Who feeds whom. Sources: solar, battery discharge, grid import. Sinks: home, battery charge, grid export.
        The home takes from solar first, then battery, then grid. Grid and battery never feed each other both ways at once. */
@@ -518,7 +535,7 @@ class HuaweiModbusStatsCard extends HTMLElement {
     const take = (to, from) => { if (from === to) return; const a = Math.min(sink[to], src[from]); if (a > 0) { f[`${from}>${to}`] = a; sink[to] -= a; src[from] -= a; } };
     for (const to of ['house', 'battery', 'grid']) for (const from of ['solar', 'battery', 'grid']) take(to, from);
     /* Every line runs in to the centre and turns out to its target with a rounded corner. */
-    const C = [300, 125], R = 34, GAP = 30, pos = { solar: [300, 40], house: [300, 235], grid: [60, 125], battery: [540, 125] };
+    const C = G.C, R = 34, GAP = 30, pos = { solar: G.solar, house: G.house, grid: G.grid, battery: G.battery };
     const unit = (id) => { const d = [pos[id][0] - C[0], pos[id][1] - C[1]]; const l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; };
     const edge = (id) => { const u = unit(id); return [pos[id][0] - u[0] * GAP, pos[id][1] - u[1] * GAP]; };
     const route = (from, to) => {
@@ -544,10 +561,10 @@ class HuaweiModbusStatsCard extends HTMLElement {
       grid: [['Imported today', e('emma_grid_import_today'), 'kWh'], ['Exported today', e('emma_grid_export_today'), 'kWh']],
       house: [['Consumed today', e('emma_consumption_today'), 'kWh'], ['This month', e('emma_consumption_month'), 'kWh']],
     };
-    const nodes = N.map((n) => `<button class="fn ${n.pos}" data-pop="${n.id}" style="left:${n.x / 6}%;top:${n.y / 3.2}%;--c:${n.color}"><span class="c">${n.svg || `<ha-icon icon="${n.icon}"></ha-icon>`}</span>
+    const nodes = N.map((n) => `<button class="fn ${n.pos}" data-pop="${n.id}" style="left:${n.x / 6}%;top:${n.y / (G.H / 100)}%;--c:${n.color}"><span class="c">${n.svg || `<ha-icon icon="${n.icon}"></ha-icon>`}</span>
       <span class="txt"><span class="v">${n.v === null ? '–' : powerParts(n.v)[0]} <small>${n.v === null ? 'W' : powerParts(n.v)[1]}${n.soc ? ` | ${n.soc}` : ''}</small></span><span class="l">${n.label}</span>${[].concat(n.x2).filter(Boolean).map((t) => `<span class="x">${t}</span>`).join('')}</span>
       <span class="tip"><b>${n.id[0].toUpperCase() + n.id.slice(1)}</b>${tipRows[n.id].filter((r) => r[1] !== null).map((r) => `<div><span>${r[0]}</span><b>${r[2] === 'kW' ? fmtPower(r[1] * 1000) : fmtEnergy(r[1])}</b></div>`).join('')}<div style="opacity:.7"><span>Click for details</span></div></span></button>`).join('');
-    return `<div class="flow"><svg viewBox="0 0 600 320">${base}${active}</svg>${nodes}</div>`;
+    return `<div class="flow${narrow ? ' narrow' : ''}" style="aspect-ratio:600/${G.H}"><svg viewBox="0 0 600 ${G.H}">${base}${active}</svg>${nodes}</div>`;
   }
 
   _env(total) {
