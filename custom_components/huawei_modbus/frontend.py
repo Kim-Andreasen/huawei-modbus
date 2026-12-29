@@ -54,21 +54,29 @@ CARD_DEFAULTS: dict[str, Any] = {
 }
 
 
+def _stamps(version: str) -> dict[str, str]:
+    """Cache-busting stamp of each card file: the version plus a checksum of the file.
+
+    Reads the files, so it must run in an executor, never on the event loop.
+    (The modification time is not used: it can stay the same when files are copied over a network share.)
+    """
+    stamps: dict[str, str] = {}
+    for name in (CARD_FILE, STATS_FILE, SIDEBAR_FILE):
+        try:
+            stamps[name] = f"{version}-{zlib.crc32((FRONTEND_DIR / name).read_bytes()):08x}"
+        except OSError:
+            stamps[name] = version
+    return stamps
+
+
 async def async_register_frontend(hass: HomeAssistant) -> None:
     """Serve the card and its pictures, load the card in the browser, add the websocket command."""
     version = (await async_get_integration(hass, DOMAIN)).version
     await hass.http.async_register_static_paths([StaticPathConfig(URL_BASE, str(FRONTEND_DIR), False)])
-    # A checksum of the file is part of the URL, so a changed card is always fetched again (no stale browser cache).
-    # (The modification time is not used: it can stay the same when files are copied over a network share.)
-    def _stamp(name: str) -> str:
-        try:
-            return f"{version}-{zlib.crc32((FRONTEND_DIR / name).read_bytes()):08x}"
-        except OSError:
-            return version
-
-    add_extra_js_url(hass, f"{URL_BASE}/{CARD_FILE}?v={_stamp(CARD_FILE)}")
-    add_extra_js_url(hass, f"{URL_BASE}/{STATS_FILE}?v={_stamp(STATS_FILE)}")
-    add_extra_js_url(hass, f"{URL_BASE}/{SIDEBAR_FILE}?v={_stamp(SIDEBAR_FILE)}")
+    # A checksum of each file is part of its URL, so a changed card is always fetched again (no stale browser cache).
+    stamps = await hass.async_add_executor_job(_stamps, version)
+    for name in (CARD_FILE, STATS_FILE, SIDEBAR_FILE):
+        add_extra_js_url(hass, f"{URL_BASE}/{name}?v={stamps[name]}")
     websocket_api.async_register_command(hass, websocket_get_config)
     websocket_api.async_register_command(hass, websocket_alarm_log)
 
