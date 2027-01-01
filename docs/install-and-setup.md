@@ -58,6 +58,8 @@ Done. Your sensors appear under **Settings -> Devices & services -> Huawei Modbu
 
 Look for **Huawei Modbus** in the Home Assistant sidebar. The live values update every 15 seconds.
 
+If you already have a dashboard of your own at the address `/huawei-modbus`, that one stays and is shown instead of the integration's page. You can also add the card `custom:huawei-modbus-stats-card` to any dashboard.
+
 ![Overview](images/shot_overview.png)
 
 The menu on the left has **Overview**, **Stats**, **EMMA**, **Inverter**, **Battery** and **Alarms**. The dot next to **Alarms** is green when there is nothing to look at. It blinks **red** when an alarm is active and not checked, and **yellow** when only warnings are. The **Huawei Modbus** entry in the Home Assistant sidebar blinks in the same way, on every page.
