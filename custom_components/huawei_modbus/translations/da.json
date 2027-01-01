@@ -46,7 +46,8 @@
       "no_inverter": "Forbundet, men ingen Huawei-inverter svarede."
     },
     "abort": {
-      "already_configured": "Dette anlæg er allerede sat op."
+      "already_configured": "Dette anlæg er allerede sat op.",
+      "single_instance_allowed": "Der kan kun sættes ét Huawei-anlæg op."
     }
   },
   "options": {

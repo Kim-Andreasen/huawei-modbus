@@ -46,7 +46,8 @@
       "no_inverter": "Connected, but no Huawei inverter answered."
     },
     "abort": {
-      "already_configured": "This system is already configured."
+      "already_configured": "This system is already configured.",
+      "single_instance_allowed": "Only one Huawei system can be set up."
     }
   },
   "options": {
