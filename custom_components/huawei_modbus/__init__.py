@@ -9,8 +9,9 @@ from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from datetime import timedelta
 
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_EMMA_UNIT,
@@ -27,12 +28,14 @@ from .const import (
 )
 from .alarms import AlarmLog
 from .coordinator import HuaweiCoordinator
+from .frontend import async_register_panel, async_remove_panel
 from .services import async_register_services
 from .modbus import ModbusTcpClient
 from .notifier import AlarmNotifier
 from .registers import build_registers, device_tree, plan_blocks
 
 PLATFORMS = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 @dataclass
@@ -54,6 +57,12 @@ def topology_from_entry(entry: ConfigEntry) -> dict:
         "pv_strings": conf.get(CONF_PV_STRINGS, 2),
         "towers": {int(t): int(m) for t, m in conf.get(CONF_TOWERS, {}).items()},
     }
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the services once, for the whole Home Assistant run."""
+    async_register_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HuaweiConfigEntry) -> bool:
@@ -83,9 +92,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiConfigEntry) -> bo
     entry.async_on_unload(async_track_time_interval(hass, notifier.async_remind, timedelta(minutes=10)))
     alarms.update(coordinator.data or {})
     entry.runtime_data = HuaweiData(client, coordinator, topology, regs, alarms)
-    async_register_services(hass)
     _register_devices(hass, entry, topology, coordinator.data or {})
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await async_register_panel(hass)  # the sidebar page; the card files are served by the sensor platform
+    entry.async_on_unload(lambda: async_remove_panel(hass))
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 

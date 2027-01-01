@@ -71,6 +71,10 @@ ALARM_BITS: list[tuple[str, int, int | None, str, str]] = [
 ]
 ALARM_KEYS = {f"{reg}_bit{bit}": (reg, bit, code, text, kind) for reg, bit, code, text, kind in ALARM_BITS}
 ALARM_REGISTERS = tuple(dict.fromkeys(reg for reg, *_ in ALARM_BITS))
+# Per register: the bits we know. Any other bit that is set is reported in the log (see AlarmLog).
+KNOWN_MASKS: dict[str, int] = {}
+for _reg, _bit, *_rest in ALARM_BITS:
+    KNOWN_MASKS[_reg] = KNOWN_MASKS.get(_reg, 0) | (1 << _bit)
 
 
 def active_bits(values: dict[str, Any]) -> dict[str, bool | None]:
@@ -91,6 +95,7 @@ class AlarmLog:
         self._next_id = 1
         self.notifier: Any = None  # AlarmNotifier (messages), set by __init__
         self._saved_notified: dict[str, float] = {}
+        self._unknown_bits: set[tuple[str, int]] = set()  # unknown bits that are set right now
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -105,10 +110,24 @@ class AlarmLog:
         if len(stored) != len(self._events):
             self._save()
 
+    def _log_unknown_bits(self, values: dict[str, Any]) -> None:
+        """Log every alarm bit that is set but that we have no text for - once when it appears, again if it comes back."""
+        current = {item for item in self._unknown_bits if values.get(item[0]) is None}  # register not read: keep what we know
+        for reg, known in KNOWN_MASKS.items():
+            raw = values.get(reg)
+            if raw is None:
+                continue
+            unknown = int(raw) & 0xFFFF & ~known
+            current |= {(reg, bit) for bit in range(16) if (unknown >> bit) & 1}
+        for reg, bit in sorted(current - self._unknown_bits):
+            _LOGGER.warning("Unknown alarm bit set: register %s, bit %d (not decoded, please report it)", reg, bit)
+        self._unknown_bits = current
+
     @callback
     def update(self, values: dict[str, Any]) -> None:
         """Compare the newest poll with the open events."""
         now = int(time.time())
+        self._log_unknown_bits(values)
         changed = False
         bits = active_bits(values)
         for key, on in bits.items():

@@ -16,9 +16,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from zoneinfo import ZoneInfo
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_LANGUAGE, CONF_TIME_ZONE, DEFAULT_LANGUAGE, DOMAIN
 
@@ -84,11 +84,12 @@ class AlarmNotifier:
             self._names[lang] = await self._hass.async_add_executor_job(_read_names, lang)
         return self._names[lang].get(text, text)
 
-    def _when(self, ts: float, lang: str) -> str:
-        try:
-            tz = ZoneInfo(self._opts.get(CONF_TIME_ZONE) or self._hass.config.time_zone)
-        except Exception:  # noqa: BLE001
-            tz = None
+    async def _when(self, ts: float, lang: str) -> str:
+        """Clock time in the chosen time zone. The zone data is loaded by Home Assistant outside the event loop."""
+        name = self._opts.get(CONF_TIME_ZONE) or self._hass.config.time_zone
+        tz = await dt_util.async_get_time_zone(name) if name else None
+        if tz is None:  # unknown name: use Home Assistant's own time zone
+            tz = dt_util.get_default_time_zone()
         d = datetime.fromtimestamp(ts, tz)
         return f"{d.day} {_TEXT[lang]['mon'][d.month - 1]}, {d:%H:%M}"
 
@@ -138,7 +139,7 @@ class AlarmNotifier:
         key, kind = ev["key"], ev["type"]
         name = await self._name(key, lang)
         title = t[kind]
-        since = self._when(ev["on"], lang)
+        since = await self._when(ev["on"], lang)
         head = f"{name} - {t['again']} {since}." if reminder else f"{name} {t['since']} {since}."
         message = f"{head}\n{t['how']}"
         ok = False

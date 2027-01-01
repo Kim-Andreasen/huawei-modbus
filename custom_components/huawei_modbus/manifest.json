@@ -1,13 +1,17 @@
 {
   "domain": "huawei_modbus",
   "name": "Huawei Modbus",
+  "after_dependencies": [
+    "lovelace"
+  ],
   "codeowners": [
     "@Kim-Andreasen"
   ],
   "config_flow": true,
   "dependencies": [
-    "http",
     "frontend",
+    "http",
+    "panel_custom",
     "websocket_api"
   ],
   "documentation": "https://github.com/Kim-Andreasen/huawei-modbus",
@@ -18,5 +22,6 @@
     "custom_components.huawei_modbus"
   ],
   "requirements": [],
-  "version": "0.2.1"
+  "single_config_entry": true,
+  "version": "0.2.2"
 }

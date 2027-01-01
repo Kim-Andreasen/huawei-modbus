@@ -6,11 +6,12 @@ from pathlib import Path
 from typing import Any
 
 import json
+import logging
 import zlib
 
 import voluptuous as vol
 
-from homeassistant.components import websocket_api
+from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
@@ -20,11 +21,19 @@ from homeassistant.loader import async_get_integration
 
 from .const import CONF_FAST_INTERVAL, CONF_LANGUAGE, DEFAULT_LANGUAGE, CONF_TIME_ZONE, CONF_HAS_EMMA, CONF_PV_STRINGS, CONF_TOWERS, DEFAULT_FAST_INTERVAL, DOMAIN
 
+_LOGGER = logging.getLogger(__name__)
+
 URL_BASE = f"/{DOMAIN}_static"
 CARD_FILE = "huawei-modbus-card.js"
 STATS_FILE = "huawei-modbus-stats-card.js"
 SIDEBAR_FILE = "huawei-modbus-sidebar.js"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
+
+# The page in the sidebar. The address is also what huawei-modbus-sidebar.js looks for to make the entry blink.
+PANEL_PATH = "huawei-modbus"
+PANEL_ELEMENT = "huawei-modbus-panel"  # defined in huawei-modbus-stats-card.js
+PANEL_ICON = "mdi:solar-power-variant"
+DATA_PANEL = f"{DOMAIN}_panel"  # set while the sidebar page is ours
 
 # Which register (first one that exists wins) feeds each part of the card.
 ROLE_KEYS: dict[str, tuple[str, ...]] = {
@@ -79,6 +88,38 @@ async def async_register_frontend(hass: HomeAssistant) -> None:
         add_extra_js_url(hass, f"{URL_BASE}/{name}?v={stamps[name]}")
     websocket_api.async_register_command(hass, websocket_get_config)
     websocket_api.async_register_command(hass, websocket_alarm_log)
+
+
+async def async_register_panel(hass: HomeAssistant) -> None:
+    """Add "Huawei Modbus" to the sidebar: a page that shows the statistics card.
+
+    An address that is already taken (for example a dashboard the user made by hand) is left alone.
+    """
+    if hass.data.get(DATA_PANEL):
+        return
+    version = (await async_get_integration(hass, DOMAIN)).version
+    stamps = await hass.async_add_executor_job(_stamps, version)
+    try:
+        await panel_custom.async_register_panel(
+            hass,
+            frontend_url_path=PANEL_PATH,
+            webcomponent_name=PANEL_ELEMENT,
+            sidebar_title="Huawei Modbus",
+            sidebar_icon=PANEL_ICON,
+            module_url=f"{URL_BASE}/{STATS_FILE}?v={stamps[STATS_FILE]}",
+            require_admin=False,
+        )
+    except ValueError:
+        _LOGGER.info("The address /%s is already in use, so no sidebar page was added (the card can still be used in a dashboard)", PANEL_PATH)
+        return
+    hass.data[DATA_PANEL] = True
+
+
+@callback
+def async_remove_panel(hass: HomeAssistant) -> None:
+    """Take the sidebar page away again - only if it is ours."""
+    if hass.data.pop(DATA_PANEL, False):
+        frontend.async_remove_panel(hass, PANEL_PATH, warn_if_unknown=False)
 
 
 def resolve_entities(hass: HomeAssistant, entry) -> dict[str, str]:
