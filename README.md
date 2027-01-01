@@ -25,7 +25,7 @@ What exists in your system is detected while you add the integration, and you ca
 - **Battery estimate** (calculated): charging / discharging / idle, 1-minute average power, usable level (your end-of-discharge and end-of-charge levels count as 0 % and 100 %) and the time until full or empty. It respects the battery's maximum charge / discharge power.
 
 ## Dashboard included
-The integration brings its own dashboard card, so there is nothing to install or configure. It appears as **Huawei Modbus** in the sidebar and is built like the IGLU Modbus card: a menu on the left (Overview, Statistics, EMMA, Inverter, Battery, **Alarms**), a header with the logo, a **Live** counter, a theme button (follow Home Assistant / light / dark) and a 24 hours / 7 days selector. Graphs keep the last value and only show a gap when a sensor really is unavailable. The card follows the chosen **language** (Automatic / English / Dansk), including state names.
+The integration brings its own dashboard, so there is nothing to install or configure. Setting up the integration adds a **Huawei Modbus** page to the sidebar, and removing or disabling the integration takes it away again. If you already have a dashboard at the address `/huawei-modbus`, the integration leaves yours alone and adds no page of its own; you can then add the card `custom:huawei-modbus-stats-card` to any dashboard yourself. The page is built like the IGLU Modbus card: a menu on the left (Overview, Statistics, EMMA, Inverter, Battery, **Alarms**), a header with the logo, a **Live** counter, a theme button (follow Home Assistant / light / dark) and a 24 hours / 7 days selector. Graphs keep the last value and only show a gap when a sensor really is unavailable. The card follows the chosen **language** (Automatic / English / Dansk), including state names.
 
 ## Alarms
 The inverter reports its alarms as three bit masks. The integration decodes each bit and keeps an **alarm log** in Home Assistant with start time, end time and duration.
@@ -65,9 +65,10 @@ Only one program should talk to the EMMA at a time: disable other Huawei Modbus 
 
 ## Known limitations
 - Read-only: writing to the plant (for example battery control) is not supported.
-- The meaning of some alarm bits is taken from public documentation and not verified on every hardware version; alarm mask 3 in particular. Unknown bits are logged with their register and bit number.
+- The meaning of some alarm bits is taken from public documentation and not verified on every hardware version; alarm mask 3 in particular. Unknown bits are logged as a warning with their register and bit number, once each time they appear.
 - Time until full / empty is an estimate from the recent average power; it is not shown when the battery is idle.
 - Only one program should talk to the EMMA at a time.
+- One system per Home Assistant: a second system cannot be added.
 
 ## Notes
 - A block of registers that the device refuses is retried with an increasing delay (1 min up to 1 h) instead of every update.
