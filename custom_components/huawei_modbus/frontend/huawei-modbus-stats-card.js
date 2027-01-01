@@ -1,7 +1,7 @@
 /* Huawei Modbus: statistics card. A device tree on the left, the selected part on the right. Data comes from the integration. */
 const DOMAIN = 'huawei_modbus';
 const BASE = `/${DOMAIN}_static`;
-const VERSION = '0.2.0';
+const VERSION = '0.2.2';
 const THEME_KEY = 'huawei_modbus_stats_theme';
 const DEFAULTS = { deadband_w: 30, co2_kg_per_kwh: 0.475, coal_kg_per_kwh: 0.4, co2_kg_per_tree_year: 18.3, gas_m3_per_kwh: 0.19, oil_l_per_kwh: 0.25 };
 const COLORS = { solar: '#f5b301', battery: '#22b8e6', grid: '#ef4444', load: '#8b5cf6', soc: '#10b981', neutral: '#94a3b8' };
@@ -990,3 +990,42 @@ if (!customElements.get('huawei-modbus-stats-card')) {
   window.customCards = window.customCards || [];
   window.customCards.push({ type: 'huawei-modbus-stats-card', name: 'Huawei Modbus Statistics', description: 'Plant overview, device pages and history for the Huawei Modbus integration.', preview: false });
 }
+
+/* The page in the Home Assistant sidebar. Home Assistant gives a custom panel `hass`, `narrow`, `route` and `panel`,
+ * but never calls setConfig and shows no top bar, so this small wrapper creates the card and (on a narrow screen)
+ * adds the button that opens the sidebar. */
+class HuaweiModbusPanel extends HTMLElement {
+  constructor() {
+    super();
+    this._hass = null; this._card = null; this._bar = null; this._narrow = false;
+  }
+  connectedCallback() { this._build(); }
+  _build() {
+    if (this._card) return;
+    const card = document.createElement('huawei-modbus-stats-card');
+    card.setConfig({});
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:none;align-items:center;height:48px;padding:0 4px;background:var(--app-header-background-color, var(--primary-color));color:var(--app-header-text-color, #fff);';
+    const btn = document.createElement('button');
+    btn.setAttribute('aria-label', 'Menu');
+    btn.style.cssText = 'width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;--mdc-icon-size:24px;';
+    btn.innerHTML = '<ha-icon icon="mdi:menu"></ha-icon>';
+    btn.addEventListener('click', () => this.dispatchEvent(new CustomEvent('hass-toggle-menu', { bubbles: true, composed: true })));
+    bar.appendChild(btn);
+    this.style.display = 'block';
+    this.appendChild(bar); this.appendChild(card);
+    this._bar = bar; this._card = card;
+    this._apply();
+  }
+  _apply() {
+    if (this._bar) this._bar.style.display = this._narrow ? 'flex' : 'none';
+    if (this._card && this._hass) this._card.hass = this._hass;
+  }
+  set hass(hass) { this._hass = hass; this._build(); this._apply(); }
+  set narrow(value) { this._narrow = !!value; this._apply(); }
+  set route(_value) { /* not used */ }
+  set panel(_value) { /* not used */ }
+}
+
+if (!customElements.get('huawei-modbus-panel')) customElements.define('huawei-modbus-panel', HuaweiModbusPanel);
+
